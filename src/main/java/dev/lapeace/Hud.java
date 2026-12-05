@@ -23,6 +23,7 @@ public final class Hud {
         LocalPlayer player = client.player;
         if (player == null) return;
         Bets.draw(graphics);
+        Effects.draw(graphics);
         Config c = LapeaceClient.config;
 
         List<String> lines = new ArrayList<>();
@@ -39,12 +40,21 @@ public final class Hud {
         if (c.direction) lines.add("Facing: " + player.getDirection().getName());
         if (c.clock) lines.add("Time: " + LocalTime.now().format(TIME));
 
+        if (c.hudProfit) {
+            long profit = c.stats.profit();
+            lines.add((profit >= 0 ? "Up: +$" : "Down: -$") + Payments.format(Math.abs(profit)));
+        }
+        if (c.hudBalance && c.stats.balanceSet) {
+            lines.add("Balance: " + (c.stats.balance < 0 ? "-$" : "$") + Payments.format(Math.abs(c.stats.balance)));
+        }
+        if (c.hudTimer && AuctionTimer.running()) lines.add("Auction: " + AuctionTimer.text());
+
         int y = 4;
         for (String line : lines) {
             int width = client.font.width(line);
             int x = c.rightSide ? graphics.guiWidth() - width - 6 : 6;
             graphics.fill(x - 2, y - 2, x + width + 2, y + 9, 0x90000000);
-            graphics.drawString(client.font, line, x, y, 0xFF7FFFD4, true);
+            graphics.drawString(client.font, line, x, y, Theme.accent(), true);
             y += 12;
         }
 

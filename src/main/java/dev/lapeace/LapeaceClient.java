@@ -24,6 +24,9 @@ public class LapeaceClient implements ClientModInitializer {
         KeyMapping betsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.lapeace.bets", InputConstants.Type.KEYSYM, InputConstants.KEY_B, category));
 
+        KeyMapping dashboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.lapeace.dashboard", InputConstants.Type.KEYSYM, InputConstants.KEY_J, category));
+
         // Only server messages are read, never player chat.
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) Bets.onMessage(message.getString());
@@ -31,6 +34,10 @@ public class LapeaceClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Bets.tick();
+            AuctionTimer.tick();
+            while (dashboardKey.consumeClick()) {
+                client.setScreen(new DashboardScreen());
+            }
             while (betsKey.consumeClick()) {
                 client.setScreen(new BetsScreen());
             }

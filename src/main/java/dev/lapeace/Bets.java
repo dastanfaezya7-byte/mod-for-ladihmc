@@ -2,12 +2,8 @@ package dev.lapeace;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
 
 public final class Bets {
-    public static final int[] COLORS = {0xFFFFD700, 0xFF7FFFD4, 0xFFFF66CC, 0xFF66CCFF, 0xFF77FF77, 0xFFFFFFFF};
-    public static final String[] COLOR_NAMES = {"Gold", "Aqua", "Pink", "Blue", "Green", "White"};
     public static final int[] BACKGROUNDS = {0x00000000, 0x60000000, 0xA0000000, 0xE0000000};
     public static final String[] BACKGROUND_NAMES = {"None", "Light", "Medium", "Dark"};
     public static final float[] SCALES = {0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
@@ -26,9 +22,19 @@ public final class Bets {
     }
 
     public static void onMessage(String text) {
-        Payments.Payment payment = Payments.parse(text);
-        if (payment != null && payment.amount() > LapeaceClient.config.minBet) {
-            add(payment.name(), payment.amount());
+        Config c = LapeaceClient.config;
+        Payments.Payment in = Payments.parse(text);
+        if (in != null) {
+            c.stats.received(in.name(), in.amount());
+            if (in.amount() > c.minBet || in.amount() > c.bigBet) add(in.name(), in.amount());
+            else c.save();
+            return;
+        }
+        Payments.Payment out = Payments.parseSent(text);
+        if (out != null) {
+            c.stats.sent(out.name(), out.amount());
+            c.save();
+            Sounds.play("sent");
         }
     }
 
@@ -36,17 +42,9 @@ public final class Bets {
         Config c = LapeaceClient.config;
         c.bets.add(new Bet(name, amount));
         c.save();
-        if (c.sounds) playSound(amount > c.bigBet);
-    }
-
-    private static void playSound(boolean big) {
-        var sounds = Minecraft.getInstance().getSoundManager();
-        if (big) {
-            sounds.play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f));
-            sounds.play(SimpleSoundInstance.forUI(SoundEvents.TOTEM_USE, 1.2f, 0.6f));
-        } else {
-            sounds.play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.4f, 1.0f));
-        }
+        boolean big = amount > c.bigBet;
+        Sounds.play(big ? "bigwin" : "bet");
+        if (big) Effects.bigPayment(name, amount);
     }
 
     /** With hold off, bets disappear on their own. */
@@ -62,7 +60,7 @@ public final class Bets {
         if (!c.betDisplay || c.bets.isEmpty()) return;
         Minecraft client = Minecraft.getInstance();
         float scale = SCALES[Math.floorMod(c.betScale, SCALES.length)];
-        int color = COLORS[Math.floorMod(c.betColor, COLORS.length)];
+        int color = Theme.accent();
         int background = BACKGROUNDS[Math.floorMod(c.betBackground, BACKGROUNDS.length)];
         int shown = Math.min(c.bets.size(), 6);
         int height = 14 + shown * 11 + (c.bets.size() > shown ? 11 : 0);
@@ -80,7 +78,9 @@ public final class Bets {
             Bet bet = c.bets.get(i);
             String line = bet.name + "  $" + Payments.format(bet.amount)
                     + (bet.amount > c.bigBet ? "  BIG!" : "");
-            graphics.drawString(client.font, line, 4, row, bet.amount > c.bigBet ? 0xFFFF5555 : 0xFFFFFFFF, true);
+            long age = System.currentTimeMillis() - bet.time;
+            int slide = c.uiAnimations && age < 400 ? (int) ((400 - age) / 4) : 0;
+            graphics.drawString(client.font, line, 4 + slide, row, bet.amount > c.bigBet ? 0xFFFF5555 : 0xFFFFFFFF, true);
             row += 11;
         }
         if (c.bets.size() > shown) {

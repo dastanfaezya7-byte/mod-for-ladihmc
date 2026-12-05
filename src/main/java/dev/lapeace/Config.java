@@ -28,6 +28,18 @@ public class Config {
     public int betScale = 1;
     public int betX = 100;
     public int betY = 30;
+    public Stats stats = new Stats();
+    public int accent = 0xFF4C8DFF;
+    public int opacity = 2;
+    public boolean uiAnimations = true;
+    public boolean bigAnimation = true;
+    public int effectStyle = 0;
+    public boolean vanillaSounds = false;
+    public boolean hudTimer = true;
+    public boolean hudProfit = true;
+    public boolean hudBalance = true;
+    public long auctionEnd = 0;
+    public long auctionLength = 0;
     public java.util.List<Bets.Bet> bets = new java.util.ArrayList<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

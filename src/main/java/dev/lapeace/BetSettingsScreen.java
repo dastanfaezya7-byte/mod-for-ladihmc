@@ -23,8 +23,7 @@ public class BetSettingsScreen extends Screen {
             // restart timers so existing bets don't vanish instantly
             c.bets.forEach(b -> b.time = System.currentTimeMillis());
         });
-        button("Color: " + Bets.COLOR_NAMES[Math.floorMod(c.betColor, Bets.COLORS.length)], left, 60, 150,
-                () -> c.betColor = (c.betColor + 1) % Bets.COLORS.length);
+        button("Open dashboard", left, 60, 150, () -> minecraft.setScreen(new DashboardScreen()));
         button("Background: " + Bets.BACKGROUND_NAMES[Math.floorMod(c.betBackground, Bets.BACKGROUNDS.length)],
                 right, 60, 150, () -> c.betBackground = (c.betBackground + 1) % Bets.BACKGROUNDS.length);
         button("Size: " + Bets.SCALES[Math.floorMod(c.betScale, Bets.SCALES.length)] + "x", left, 84, 150,

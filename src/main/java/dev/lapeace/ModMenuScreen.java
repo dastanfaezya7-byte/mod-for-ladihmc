@@ -27,11 +27,17 @@ public class ModMenuScreen extends Screen {
         toggle("Armor", () -> c.armor, () -> c.armor = !c.armor);
         toggle("Right side", () -> c.rightSide, () -> c.rightSide = !c.rightSide);
 
+        toggle("Profit", () -> c.hudProfit, () -> c.hudProfit = !c.hudProfit);
+        toggle("Balance", () -> c.hudBalance, () -> c.hudBalance = !c.hudBalance);
+
+        addRenderableWidget(Button.builder(Component.literal("Dashboard"),
+                        b -> minecraft.setScreen(new DashboardScreen()))
+                .bounds(width / 2 - 75, 50 + 5 * 24 + 32, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Bet tracker"),
                         b -> minecraft.setScreen(new BetSettingsScreen()))
-                .bounds(width / 2 - 154, 50 + 4 * 24 + 8, 150, 20).build());
+                .bounds(width / 2 - 154, 50 + 5 * 24 + 8, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(width / 2 + 4, 50 + 4 * 24 + 8, 150, 20).build());
+                .bounds(width / 2 + 4, 50 + 5 * 24 + 8, 150, 20).build());
     }
 
     private void toggle(String name, BooleanSupplier value, Runnable flip) {

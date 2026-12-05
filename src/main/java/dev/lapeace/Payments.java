@@ -35,6 +35,42 @@ public final class Payments {
         return null;
     }
 
+    private static final Pattern SENT = Pattern.compile("^You paid " + NAME + " " + MONEY + "\\.?$");
+
+    public static Payment parseSent(String message) {
+        Matcher m = SENT.matcher(message.replaceAll("\u00a7.", "").trim());
+        if (!m.matches()) return null;
+        long value = parseAmount(m.group("num") + m.group("unit"));
+        return value < 0 ? null : new Payment(m.group("name"), value);
+    }
+
+    /** Reads "250m", "$1.5B" or "7,500,000". Returns -1 if it isn't a valid amount. */
+    public static long parseAmount(String input) {
+        Matcher m = Pattern.compile("^\\$?\\s?(\\d{1,15}(?:\\.\\d+)?)\\s?([KMBTkmbt]?)$")
+                .matcher(input.replace(",", "").trim());
+        if (!m.matches()) return -1;
+        long multiplier = switch (m.group(2).toUpperCase(Locale.ROOT)) {
+            case "K" -> 1_000L;
+            case "M" -> 1_000_000L;
+            case "B" -> 1_000_000_000L;
+            case "T" -> 1_000_000_000_000L;
+            default -> 1L;
+        };
+        BigDecimal value = new BigDecimal(m.group(1)).multiply(BigDecimal.valueOf(multiplier));
+        return value.compareTo(BigDecimal.valueOf(Long.MAX_VALUE / 1000)) > 0 ? -1 : value.longValue();
+    }
+
+    /** Reads "5" (minutes) or "2:30". Returns seconds, or -1. */
+    public static long parseDuration(String input) {
+        String s = input.trim();
+        if (s.matches("\\d{1,4}")) return Long.parseLong(s) * 60;
+        if (s.matches("\\d{1,4}:[0-5]\\d")) {
+            String[] parts = s.split(":");
+            return Long.parseLong(parts[0]) * 60 + Long.parseLong(parts[1]);
+        }
+        return -1;
+    }
+
     public static String format(long amount) {
         if (amount >= 1_000_000_000L) return trim(amount / 1e9) + "B";
         if (amount >= 1_000_000L) return trim(amount / 1e6) + "M";

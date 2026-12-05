@@ -1,5 +1,6 @@
 {
   "key.category.lapeace.main": "Lapeace Client",
   "key.lapeace.menu": "Open Mod Menu",
-  "key.lapeace.bets": "Open Pending Bets"
+  "key.lapeace.bets": "Open Pending Bets",
+  "key.lapeace.dashboard": "Open Dashboard"
 }

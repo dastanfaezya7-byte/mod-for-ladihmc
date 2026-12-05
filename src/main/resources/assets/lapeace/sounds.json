@@ -1,0 +1,6 @@
+{
+  "bet": { "sounds": ["lapeace:bet"] },
+  "bigwin": { "sounds": ["lapeace:bigwin"] },
+  "timer": { "sounds": ["lapeace:timer"] },
+  "sent": { "sounds": ["lapeace:sent"] }
+}
