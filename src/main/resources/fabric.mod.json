@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "lapeace",
+  "version": "${version}",
+  "name": "Lapeace Client",
+  "description": "A simple HUD and mod menu.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.lapeace.LapeaceClient"] },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
