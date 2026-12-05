@@ -38,8 +38,8 @@ public class Config {
     public boolean hudTimer = true;
     public boolean hudProfit = true;
     public boolean hudBalance = true;
-    public long auctionEnd = 0;
-    public long auctionLength = 0;
+    public Auction auction = new Auction();
+    public boolean autoBalance = true;
     public java.util.List<Bets.Bet> bets = new java.util.ArrayList<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

@@ -21,21 +21,12 @@ public final class Bets {
         }
     }
 
-    public static void onMessage(String text) {
+    public static Bet removeOldest() {
         Config c = LapeaceClient.config;
-        Payments.Payment in = Payments.parse(text);
-        if (in != null) {
-            c.stats.received(in.name(), in.amount());
-            if (in.amount() > c.minBet || in.amount() > c.bigBet) add(in.name(), in.amount());
-            else c.save();
-            return;
-        }
-        Payments.Payment out = Payments.parseSent(text);
-        if (out != null) {
-            c.stats.sent(out.name(), out.amount());
-            c.save();
-            Sounds.play("sent");
-        }
+        if (c.bets.isEmpty()) return null;
+        Bet bet = c.bets.remove(0);
+        c.save();
+        return bet;
     }
 
     public static void add(String name, long amount) {

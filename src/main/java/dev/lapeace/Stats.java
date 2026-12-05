@@ -13,6 +13,31 @@ public class Stats {
     public boolean balanceSet;
     public Map<String, Long> payers = new LinkedHashMap<>();
     public List<String> recent = new ArrayList<>();
+    public long totalSales;
+    public long totalSpent;
+    public List<String> unknown = new ArrayList<>();
+
+    public void bought(String item, long amount) {
+        totalSpent += amount;
+        if (balanceSet) balance -= amount;
+        log("- $" + Payments.format(amount) + " bought " + item);
+    }
+
+    public void sale(String item, long amount) {
+        totalSales += amount;
+        if (balanceSet) balance += amount;
+        log("+ $" + Payments.format(amount) + " sold " + item);
+    }
+
+    public void setBalance(long value) {
+        balance = value;
+        balanceSet = true;
+    }
+
+    public void unknown(String line) {
+        unknown.add(0, line);
+        while (unknown.size() > 3) unknown.remove(unknown.size() - 1);
+    }
 
     public void received(String name, long amount) {
         totalIn += amount;
@@ -40,6 +65,9 @@ public class Stats {
     public void reset() {
         totalIn = 0;
         totalOut = 0;
+        totalSales = 0;
+        totalSpent = 0;
+        unknown.clear();
         payers.clear();
         recent.clear();
     }

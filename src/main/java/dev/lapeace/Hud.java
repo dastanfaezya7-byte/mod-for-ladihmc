@@ -47,7 +47,11 @@ public final class Hud {
         if (c.hudBalance && c.stats.balanceSet) {
             lines.add("Balance: " + (c.stats.balance < 0 ? "-$" : "$") + Payments.format(Math.abs(c.stats.balance)));
         }
-        if (c.hudTimer && AuctionTimer.running()) lines.add("Auction: " + AuctionTimer.text());
+        if (c.hudTimer && c.auction.running()) {
+            lines.add("Auction: " + c.auction.item + " " + c.auction.timeLeft(System.currentTimeMillis()));
+            String leader = c.auction.leader();
+            if (leader != null) lines.add("Highest: " + leader + " $" + Payments.format(c.auction.bids.get(leader)));
+        }
 
         int y = 4;
         for (String line : lines) {
