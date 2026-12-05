@@ -21,7 +21,17 @@ public class Config {
     public boolean betDisplay = true;
     public boolean holdBets = true;
     public boolean sounds = true;
-    public long minBet = 5_000_000L;
+    public static final long LOWEST = 10_000_000L;
+    public static final long HIGHEST = 100_000_000_000L;
+    public long minBet = LOWEST;
+    public long maxBet = HIGHEST;
+    public String smallSound = "bet";
+    public String bigSound = "bigwin";
+    public int smallEffect = 4;
+    public int smallColor = 0xFFFFC845;
+    public int bigColor = 0xFFFF5A5A;
+    public boolean flagOutside = true;
+    public boolean timerTop = false;
     public long bigBet = 100_000_000L;
     public int betColor = 0;
     public int betBackground = 2;
@@ -48,11 +58,21 @@ public class Config {
         return FabricLoader.getInstance().getConfigDir().resolve("lapeace.json");
     }
 
+    public static boolean inRange(long value) {
+        return value >= LOWEST && value <= HIGHEST;
+    }
+
+    private Config fix() {
+        minBet = Math.max(LOWEST, Math.min(HIGHEST, minBet));
+        maxBet = Math.max(minBet, Math.min(HIGHEST, maxBet));
+        return this;
+    }
+
     public static Config load() {
         try {
             if (Files.exists(file())) {
                 Config loaded = GSON.fromJson(Files.readString(file()), Config.class);
-                if (loaded != null) return loaded;
+                if (loaded != null) return loaded.fix();
             }
         } catch (IOException | RuntimeException e) {
             System.err.println("[Lapeace] Could not load config: " + e.getMessage());

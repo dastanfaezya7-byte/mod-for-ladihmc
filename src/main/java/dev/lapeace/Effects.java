@@ -3,23 +3,35 @@ package dev.lapeace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Celebration shown for payments over the big limit. */
+/** Celebration shown for incoming payments. */
 public final class Effects {
-    public static final String[] STYLES = {"All", "Confetti", "Glow", "Banner"};
+    public static final String[] STYLES = {"All", "Confetti", "Glow", "Banner", "Off"};
     private static final long LENGTH = 4000;
     private static long started;
     private static String text = "";
 
-    public static void bigPayment(String name, long amount) {
-        if (!LapeaceClient.config.bigAnimation) return;
+    private static boolean big;
+
+    public static void payment(String name, long amount, boolean isBig) {
+        Config c = LapeaceClient.config;
+        if (isBig && !c.bigAnimation) return;
+        if (style(isBig) == 4) return;
+        big = isBig;
         started = System.currentTimeMillis();
         text = name + " paid $" + Payments.format(amount) + "!";
     }
 
+    private static int style(boolean isBig) {
+        Config c = LapeaceClient.config;
+        return Math.floorMod(isBig ? c.effectStyle : c.smallEffect, STYLES.length);
+    }
+
     public static void draw(GuiGraphics g) {
         long age = System.currentTimeMillis() - started;
-        if (age >= LENGTH || !LapeaceClient.config.bigAnimation) return;
-        int style = Math.floorMod(LapeaceClient.config.effectStyle, STYLES.length);
+        if (age >= LENGTH) return;
+        int style = style(big);
+        if (style == 4) return;
+        int highlight = big ? LapeaceClient.config.bigColor : LapeaceClient.config.smallColor;
         int w = g.guiWidth();
         int h = g.guiHeight();
         float t = age / (float) LENGTH;
@@ -27,7 +39,7 @@ public final class Effects {
 
         if (style == 0 || style == 2) {
             // one slow fade, no strobing
-            int glow = Theme.withAlpha(Theme.accent(), (int) (0x70 * (1f - t)));
+            int glow = Theme.withAlpha(highlight, (int) (0x70 * (1f - t)));
             g.fillGradient(0, 0, w, h / 3, glow, 0x00000000);
             g.fillGradient(0, h - h / 3, w, h, 0x00000000, glow);
         }
@@ -46,9 +58,9 @@ public final class Effects {
             int bw = (int) (font.width(text) * 1.5f) + 30;
             int y = (int) (-40 + 70 * ease);
             Theme.rounded(g, (w - bw) / 2, y, bw, 34, Theme.withAlpha(0x12131A, fade * 230 / 255));
-            g.fill((w - bw) / 2 + 6, y, (w + bw) / 2 - 6, y + 2, Theme.withAlpha(Theme.accent(), fade));
-            g.drawString(font, "BIG PAYMENT", (w - font.width("BIG PAYMENT")) / 2, y + 6,
-                    Theme.withAlpha(Theme.accent(), fade), true);
+            g.fill((w - bw) / 2 + 6, y, (w + bw) / 2 - 6, y + 2, Theme.withAlpha(highlight, fade));
+            g.drawString(font, (big ? "BIG BET" : "NEW BET"), (w - font.width(big ? "BIG BET" : "NEW BET")) / 2, y + 6,
+                    Theme.withAlpha(highlight, fade), true);
             g.pose().pushMatrix();
             g.pose().translate(w / 2f, y + 18);
             g.pose().scale(1.5f, 1.5f);

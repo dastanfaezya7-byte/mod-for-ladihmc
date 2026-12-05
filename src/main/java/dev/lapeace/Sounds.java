@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 public final class Sounds {
     public static void play(String name) {
         Config c = LapeaceClient.config;
-        if (!c.sounds) return;
+        if (!c.sounds || name.equals("off")) return;
         SoundEvent sound;
         if (c.vanillaSounds) {
             sound = name.equals("bigwin") ? SoundEvents.TOTEM_USE : SoundEvents.PLAYER_LEVELUP;

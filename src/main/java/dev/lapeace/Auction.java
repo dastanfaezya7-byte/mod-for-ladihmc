@@ -8,6 +8,7 @@ import java.util.Map;
 /** An auction you run yourself. Payments received while it is open count as bids. */
 public class Auction {
     public String item = "";
+    public String itemId = "";
     public long worth;
     public long minimum;
     public long length;

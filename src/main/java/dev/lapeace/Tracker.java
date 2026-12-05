@@ -18,13 +18,12 @@ public final class Tracker {
             c.stats.received(in.name(), in.amount());
             if (c.auction.open(System.currentTimeMillis())) {
                 c.auction.bid(in.name(), in.amount());
-                Sounds.play("bet");
-                if (in.amount() > c.bigBet) {
-                    Sounds.play("bigwin");
-                    Effects.bigPayment(in.name(), in.amount());
-                }
-            } else if (in.amount() > c.minBet) {
+                Bets.alert(in.name(), in.amount());
+            } else if (in.amount() >= c.minBet && in.amount() <= c.maxBet) {
                 Bets.add(in.name(), in.amount());
+            } else if (c.flagOutside) {
+                c.auction.refunds.merge(in.name(), in.amount(), Long::sum);
+                Sounds.play("sent");
             }
             c.save();
             return;
@@ -59,6 +58,7 @@ public final class Tracker {
     public static void endAuction(boolean cancelled) {
         Config c = LapeaceClient.config;
         c.auction.finish(cancelled);
+        AuctionHud.ended();
         c.save();
         if (!cancelled) Sounds.play("timer");
     }

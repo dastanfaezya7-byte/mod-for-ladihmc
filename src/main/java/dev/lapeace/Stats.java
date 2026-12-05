@@ -16,6 +16,18 @@ public class Stats {
     public long totalSales;
     public long totalSpent;
     public List<String> unknown = new ArrayList<>();
+    public List<Long> netHistory = new ArrayList<>();
+    public List<Long> balanceHistory = new ArrayList<>();
+
+    /** Bets up or down, plus sales, minus purchases. */
+    public long net() {
+        return profit() + totalSales - totalSpent;
+    }
+
+    private void point(List<Long> list, long value) {
+        list.add(value);
+        while (list.size() > 150) list.remove(0);
+    }
 
     public void bought(String item, long amount) {
         totalSpent += amount;
@@ -30,6 +42,7 @@ public class Stats {
     }
 
     public void setBalance(long value) {
+        if (!balanceSet || balance != value) point(balanceHistory, value);
         balance = value;
         balanceSet = true;
     }
@@ -68,11 +81,16 @@ public class Stats {
         totalSales = 0;
         totalSpent = 0;
         unknown.clear();
+        netHistory.clear();
+        balanceHistory.clear();
         payers.clear();
         recent.clear();
     }
 
     private void log(String line) {
+        if (netHistory.isEmpty()) netHistory.add(0L);
+        point(netHistory, net());
+        if (balanceSet) point(balanceHistory, balance);
         recent.add(0, line);
         while (recent.size() > 10) recent.remove(recent.size() - 1);
     }

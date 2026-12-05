@@ -12,9 +12,14 @@ public final class Theme {
         return LapeaceClient.config.accent | 0xFF000000;
     }
 
-    public static String accentName() {
-        for (int i = 0; i < ACCENTS.length; i++) if (ACCENTS[i] == accent()) return ACCENT_NAMES[i];
+    public static String name(int color) {
+        for (int i = 0; i < ACCENTS.length; i++) if (ACCENTS[i] == color) return ACCENT_NAMES[i];
         return "Custom";
+    }
+
+    public static int next(int color) {
+        for (int i = 0; i < ACCENTS.length; i++) if (ACCENTS[i] == color) return ACCENTS[(i + 1) % ACCENTS.length];
+        return ACCENTS[0];
     }
 
     public static int withAlpha(int color, int alpha) {

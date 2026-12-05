@@ -33,9 +33,15 @@ public final class Bets {
         Config c = LapeaceClient.config;
         c.bets.add(new Bet(name, amount));
         c.save();
+        alert(name, amount);
+    }
+
+    /** Sound and animation for a small or big payment. */
+    public static void alert(String name, long amount) {
+        Config c = LapeaceClient.config;
         boolean big = amount > c.bigBet;
-        Sounds.play(big ? "bigwin" : "bet");
-        if (big) Effects.bigPayment(name, amount);
+        Sounds.play(big ? c.bigSound : c.smallSound);
+        Effects.payment(name, amount, big);
     }
 
     /** With hold off, bets disappear on their own. */
@@ -71,7 +77,7 @@ public final class Bets {
                     + (bet.amount > c.bigBet ? "  BIG!" : "");
             long age = System.currentTimeMillis() - bet.time;
             int slide = c.uiAnimations && age < 400 ? (int) ((400 - age) / 4) : 0;
-            graphics.drawString(client.font, line, 4 + slide, row, bet.amount > c.bigBet ? 0xFFFF5555 : 0xFFFFFFFF, true);
+            graphics.drawString(client.font, line, 4 + slide, row, bet.amount > c.bigBet ? c.bigColor : c.smallColor, true);
             row += 11;
         }
         if (c.bets.size() > shown) {
